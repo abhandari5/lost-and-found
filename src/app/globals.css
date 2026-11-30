@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/*
+  Palette: off-white + near-black + one accent ("tag yellow", like a lost-property tag).
+  Yellow is only ever a fill behind dark text, never text on white.
+  Radius rule: controls (inputs, buttons, chips) 10px, panels and photos 16px.
+*/
+:root {
+  --canvas: #f6f6f4;
+  --surface: #ffffff;
+  --sunken: #ececea;
+  --ink: #15161a;
+  --ink-2: #3c3e45;
+  --muted: #5c5f67;
+  --line: #dcdcd8;
+  --line-strong: #b9bab5;
+  --accent: #ffd23f;
+  --accent-ink: #15161a;
+  --accent-soft: #fff3c4;
+  --ok: #1d6b45;
+  --ok-soft: #e3f1e8;
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #111214;
+    --surface: #1a1b1f;
+    --sunken: #24252a;
+    --ink: #f2f2ef;
+    --ink-2: #d4d5d1;
+    --muted: #a3a5ab;
+    --line: #2e3036;
+    --line-strong: #474a52;
+    --accent: #ffd23f;
+    --accent-ink: #15161a;
+    --accent-soft: #3a3214;
+    --ok: #7fd3a6;
+    --ok-soft: #173326;
+    --danger: #ff9c94;
+    --danger-soft: #3b1a18;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-bricolage);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-ctl: 10px;
+  --radius-card: 16px;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Inputs share one look. Labels always sit above, never inside. */
+@utility field {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-ctl);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  transition: border-color 150ms, box-shadow 150ms;
+  &::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+  }
+  &:hover {
+    border-color: var(--muted);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+
+@utility tap {
+  transition: transform 120ms var(--ease-out-soft), background-color 150ms, border-color 150ms, color 150ms;
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.rise {
+  animation: rise 520ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* Custom dropdown: sheet slides up on phones, popover drops in on larger screens. */
+.select-pop {
+  animation: sheet-up 260ms var(--ease-out-soft) both;
+}
+.sheet-backdrop {
+  animation: fade-in 200ms ease-out both;
+}
+@media (min-width: 640px) {
+  .select-pop {
+    animation: pop-in 160ms var(--ease-out-soft) both;
+    transform-origin: top center;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

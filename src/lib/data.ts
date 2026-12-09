@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { createClient } from "./supabase/server";
 import { hasSupabase, SUPABASE_URL } from "./supabase/env";
-import type { Claim, Item, ItemKind, Notification, Profile, Question } from "./types";
+import type { Activity, Claim, Item, ItemKind, Notification, Profile, Question } from "./types";
 
 export function photoUrl(path: string | null) {
   if (!path || !SUPABASE_URL) return null;
@@ -250,5 +251,35 @@ export async function getUnreadCount(): Promise<number> {
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .is("read_at", null);
+  return count ?? 0;
+}
+
+// ---------------------------------------------------------------------------
+// Public campus feed: every new lost report, found post, and return.
+// "Seen" is a cookie so it works for signed-out visitors too.
+// ---------------------------------------------------------------------------
+export const FEED_SEEN_COOKIE = "feed_seen";
+
+export async function getCampusActivity(limit = 60): Promise<Activity[]> {
+  if (!hasSupabase) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("activity").select("*").order("created_at", { ascending: false }).limit(limit);
+  return (data as Activity[]) ?? [];
+}
+
+export async function getFeedSeenAt(): Promise<string | null> {
+  const raw = (await cookies()).get(FEED_SEEN_COOKIE)?.value;
+  return raw && !Number.isNaN(Date.parse(raw)) ? raw : null;
+}
+
+export async function getCampusUnreadCount(): Promise<number> {
+  if (!hasSupabase) return 0;
+  const [session, seenAt] = await Promise.all([getSession(), getFeedSeenAt()]);
+  const supabase = await createClient();
+  // First visit: only count the last day so the badge isn't a wall of history.
+  const since = seenAt ?? new Date(Date.now() - 86400000).toISOString();
+  let query = supabase.from("activity").select("id", { count: "exact", head: true }).gt("created_at", since);
+  if (session) query = query.or(`actor_id.is.null,actor_id.neq.${session.userId}`);
+  const { count } = await query;
   return count ?? 0;
 }

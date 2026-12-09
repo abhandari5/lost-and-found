@@ -26,7 +26,9 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const needsAuth = PRIVATE.some((p) => path === p || path.startsWith(p + "/")) || path.endsWith("/claim");
+  // The /alerts page itself is public so signed-out visitors can read the campus feed.
+  const needsAuth =
+    path !== "/alerts" && (PRIVATE.some((p) => path === p || path.startsWith(p + "/")) || path.endsWith("/claim"));
   if (!user && needsAuth) {
     const url = request.nextUrl.clone();
     url.pathname = "/signin";

@@ -49,4 +49,14 @@ export type Notification = {
   created_at: string;
 };
 
+export type Activity = {
+  id: string;
+  item_id: string;
+  actor_id: string | null;
+  kind: "lost" | "found" | "returned";
+  title: string;
+  body: string;
+  created_at: string;
+};
+
 export type Profile = { id: string; full_name: string; role: "student" | "staff" };

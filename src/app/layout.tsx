@@ -3,7 +3,7 @@ import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { TabBar } from "@/components/tab-bar";
-import { getSession, getUnreadCount } from "@/lib/data";
+import { getCampusUnreadCount, getSession, getUnreadCount } from "@/lib/data";
 import { connection } from "next/server";
 import { hasSupabase } from "@/lib/supabase/env";
 
@@ -26,7 +26,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Every page depends on who is signed in, so always render per request.
   await connection();
-  const [session, unread] = await Promise.all([getSession(), getUnreadCount()]);
+  const [session, personalUnread, campusUnread] = await Promise.all([getSession(), getUnreadCount(), getCampusUnreadCount()]);
+  // The bell counts your own alerts plus new public campus activity.
+  const unread = personalUnread + campusUnread;
   const signedIn = Boolean(session);
 
   return (
